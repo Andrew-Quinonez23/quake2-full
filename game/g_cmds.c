@@ -961,6 +961,23 @@ void Cmd_AbilityQ_f(edict_t *ent)
 
 	gi.cprintf(ent, PRINT_HIGH, "Double Grenade activated!\n");
 }
+void Engineer_Repair(edict_t *ent)
+{
+	if (level.time < ent->client->f_cooldown)
+		return;
+
+	if (ent->health >= ent->max_health)
+		return;
+
+	ent->health += 30;
+
+	if (ent->health > ent->max_health)
+		ent->health = ent->max_health;
+
+	ent->client->f_cooldown = level.time + 15;
+
+	gi.cprintf(ent, PRINT_HIGH, "Repair activated!\n");
+}
 void Cmd_AbilityF_f(edict_t *ent)
 {
 	if (ent->health <= 0)
@@ -968,9 +985,14 @@ void Cmd_AbilityF_f(edict_t *ent)
 
 	if (ent->client->resp.spectator)
 		return;
-
+	if (ent->client->hero == 2)
+	{
+		Engineer_Repair(ent);
+		return;
+	}
 	if (ent->client->hero != 1)
 		return;
+
 
 	if (level.time < ent->client->f_cooldown)
 	{
@@ -983,6 +1005,44 @@ void Cmd_AbilityF_f(edict_t *ent)
 
 	gi.cprintf(ent, PRINT_HIGH, "Battle Shield activated!\n");
 }
+void Engineer_Supply(edict_t *ent)
+{
+	int i;
+	gitem_t *item;
+
+	if (level.time < ent->client->e_cooldown)
+		return;
+
+	// Restore ammunition
+	for (i = 0; i < game.num_items; i++)
+	{
+		item = &itemlist[i];
+
+		if (item->flags & IT_AMMO)
+		{
+			Add_Ammo(ent, item, 25);
+		}
+	}
+
+	// Restore armor
+	i = ArmorIndex(ent);
+
+	if (i == 0)
+		i = ITEM_INDEX(FindItem("Jacket Armor"));
+
+	item = &itemlist[i];
+
+	ent->client->pers.inventory[i] += 25;
+
+	if (ent->client->pers.inventory[i] >
+		((gitem_armor_t *)item->info)->max_count)
+	{
+		ent->client->pers.inventory[i] =
+			((gitem_armor_t *)item->info)->max_count;
+	}
+
+	gi.cprintf(ent, PRINT_HIGH, "Supply Drop activated!\n");
+}
 void Cmd_AbilityE_f(edict_t *ent)
 {
 	if (ent->health <= 0)
@@ -990,6 +1050,11 @@ void Cmd_AbilityE_f(edict_t *ent)
 
 	if (ent->client->resp.spectator)
 		return;
+	if (ent->client->hero == 2)
+	{
+		Engineer_Supply(ent);
+		return;
+	}
 	if (ent->client->hero != 1)
 		return;
 
