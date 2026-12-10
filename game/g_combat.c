@@ -410,7 +410,14 @@ void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 	}
 
 	client = targ->client;
-
+	// Battle Shield damage reduction
+	if (client && !(dflags & DAMAGE_NO_PROTECTION))
+	{
+		if (client->shield_time > level.time)
+		{
+			damage = damage / 2;
+		}
+	}
 	if (dflags & DAMAGE_BULLET)
 		te_sparks = TE_BULLET_SPARKS;
 	else

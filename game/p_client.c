@@ -1625,7 +1625,13 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 		}
 
 		pm.cmd = *ucmd;
-
+		
+		// Battle Shield movement boost
+		if (ent->health > 0 && client->shield_time > level.time)
+		{
+			pm.cmd.forwardmove *= 1.25;
+			pm.cmd.sidemove *= 1.25;
+		}
 		pm.trace = PM_trace;	// adds default parms
 		pm.pointcontents = gi.pointcontents;
 

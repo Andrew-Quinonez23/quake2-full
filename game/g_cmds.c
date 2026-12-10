@@ -905,6 +905,67 @@ void Cmd_PlayerList_f(edict_t *ent)
 ClientCommand
 =================
 */
+void Cmd_AbilityQ_f(edict_t *ent)
+{
+	if (ent->health <= 0)
+		return;
+
+	if (ent->client->resp.spectator)
+		return;
+
+	if (level.time < ent->client->q_cooldown)
+	{
+		gi.cprintf(ent, PRINT_HIGH,
+			"Ability on cooldown: %.1f seconds\n",
+			ent->client->q_cooldown - level.time);
+
+		return;
+	}
+
+	Berserker_Grenade(ent);
+
+	ent->client->q_cooldown = level.time + 8;
+
+	gi.cprintf(ent, PRINT_HIGH, "Double Grenade activated!\n");
+}
+void Cmd_AbilityF_f(edict_t *ent)
+{
+	if (ent->health <= 0)
+		return;
+
+	if (ent->client->resp.spectator)
+		return;
+
+	if (level.time < ent->client->f_cooldown)
+	{
+		gi.cprintf(ent, PRINT_HIGH, "Shield on cooldown!\n");
+		return;
+	}
+
+	ent->client->shield_time = level.time + 5;
+	ent->client->f_cooldown = level.time + 15;
+
+	gi.cprintf(ent, PRINT_HIGH, "Battle Shield activated!\n");
+}
+void Cmd_AbilityE_f(edict_t *ent)
+{
+	if (ent->health <= 0)
+		return;
+
+	if (ent->client->resp.spectator)
+		return;
+
+	if (level.time < ent->client->e_cooldown)
+	{
+		gi.cprintf(ent, PRINT_HIGH, "Rapid Fire on cooldown!\n");
+		return;
+	}
+
+	ent->client->rapidfire_time = level.time + 5;
+	ent->client->e_cooldown = level.time + 12;
+
+	gi.cprintf(ent, PRINT_HIGH, "Rapid Fire activated!\n");
+}
 void ClientCommand (edict_t *ent)
 {
 	char	*cmd;
@@ -942,6 +1003,22 @@ void ClientCommand (edict_t *ent)
 
 	if (level.intermissiontime)
 		return;
+
+	if (Q_stricmp(cmd, "abilityq") == 0)
+	{
+		Cmd_AbilityQ_f(ent);
+		return;
+	}
+	if (Q_stricmp(cmd, "abilityf") == 0)
+	{
+		Cmd_AbilityF_f(ent);
+		return;
+	}
+	if (Q_stricmp(cmd, "abilitye") == 0)
+	{
+		Cmd_AbilityE_f(ent);
+		return;
+	}
 
 	if (Q_stricmp (cmd, "use") == 0)
 		Cmd_Use_f (ent);

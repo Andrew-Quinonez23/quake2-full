@@ -591,7 +591,31 @@ void weapon_grenade_fire (edict_t *ent, qboolean held)
 		ent->client->anim_end = FRAME_wave01;
 	}
 }
+void Berserker_Grenade(edict_t *ent)
+{
+	vec3_t angles;
+	vec3_t forward, right;
+	vec3_t start, offset;
+	int i;
+	int damage = 150;
 
+	for (i = -1; i <= 1; i += 2)
+	{
+		VectorSet(offset, 8, 8, ent->viewheight - 8);
+
+		VectorCopy(ent->client->v_angle, angles);
+
+		angles[YAW] += i * 10;
+
+		AngleVectors(angles, forward, right, NULL);
+
+		P_ProjectSource(ent->client, ent->s.origin,
+			offset, forward, right, start);
+
+		fire_grenade2(ent, start, forward,
+			damage, 600, 2.5, 190, false);
+	}
+}
 void Weapon_Grenade (edict_t *ent)
 {
 	if ((ent->client->newweapon) && (ent->client->weaponstate == WEAPON_READY))
@@ -818,6 +842,10 @@ void Blaster_Fire (edict_t *ent, vec3_t g_offset, int damage, qboolean hyper, in
 	vec3_t	forward, right;
 	vec3_t	start;
 	vec3_t	offset;
+	vec3_t angles;
+
+	int i;
+	int j;
 
 	if (is_quad)
 		damage *= 4;
@@ -828,9 +856,28 @@ void Blaster_Fire (edict_t *ent, vec3_t g_offset, int damage, qboolean hyper, in
 
 	VectorScale (forward, -2, ent->client->kick_origin);
 	ent->client->kick_angles[0] = -1;
+	if (hyper)
+	{
+		fire_blaster(ent, start, forward, damage, 1000, effect, hyper);
+	}
+	else
+	{
+		// Shoot nine projectiles with spread
+		for (i = -1; i <= 1; i++)
+		{
+			for (j = -1; j <= 1; j++)
+			{
+				VectorCopy(ent->client->v_angle, angles);
 
-	fire_blaster (ent, start, forward, damage, 1000, effect, hyper);
+				angles[YAW] += i * 5;
+				angles[PITCH] += j * 5;
 
+				AngleVectors(angles, forward, NULL, NULL);
+
+				fire_blaster(ent, start, forward, damage, 1000, effect, hyper);
+			}
+		}
+	}
 	// send muzzle flash
 	gi.WriteByte (svc_muzzleflash);
 	gi.WriteShort (ent-g_edicts);
