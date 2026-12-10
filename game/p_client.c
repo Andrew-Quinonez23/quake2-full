@@ -1632,6 +1632,12 @@ void ClientThink (edict_t *ent, usercmd_t *ucmd)
 			pm.cmd.forwardmove *= 1.25;
 			pm.cmd.sidemove *= 1.25;
 		}
+		// Rage movement boost
+		if (ent->health > 0 && client->rage_time > level.time)
+		{
+			pm.cmd.forwardmove *= 1.30;
+			pm.cmd.sidemove *= 1.30;
+		}
 		pm.trace = PM_trace;	// adds default parms
 		pm.pointcontents = gi.pointcontents;
 

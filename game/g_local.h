@@ -947,12 +947,14 @@ struct gclient_s
 
 	qboolean	grenade_blew_up;
 	float		grenade_time;
+	int			hero;
 	float		q_cooldown;
 	float		f_cooldown;
 	float		e_cooldown;
 	float		r_cooldown;
 	float		shield_time;
 	float		rapidfire_time;
+	float		rage_time;
 	int			silencer_shots;
 	int			weapon_sound;
 

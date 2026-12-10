@@ -905,6 +905,39 @@ void Cmd_PlayerList_f(edict_t *ent)
 ClientCommand
 =================
 */
+void Cmd_SelectHero_f(edict_t *ent)
+{
+	int hero;
+
+
+	hero = atoi(gi.argv(1));
+	if (hero >= 1 && hero <= 3 && hero != ent->client->hero)
+	{
+		ent->client->shield_time = 0;
+		ent->client->rapidfire_time = 0;
+		ent->client->rage_time = 0;
+	}
+	if (hero == 1)
+	{
+		ent->client->hero = 1;
+		gi.cprintf(ent, PRINT_HIGH, "Berserker selected!\n");
+	}
+	else if (hero == 2)
+	{
+		ent->client->hero = 2;
+		gi.cprintf(ent, PRINT_HIGH, "Engineer selected!\n");
+	}
+	else if (hero == 3)
+	{
+		ent->client->hero = 3;
+		gi.cprintf(ent, PRINT_HIGH, "Phantom selected!\n");
+	}
+	else
+	{
+		gi.cprintf(ent, PRINT_HIGH, "Select hero 1, 2, or 3.\n");
+	}
+}
+
 void Cmd_AbilityQ_f(edict_t *ent)
 {
 	if (ent->health <= 0)
@@ -936,6 +969,9 @@ void Cmd_AbilityF_f(edict_t *ent)
 	if (ent->client->resp.spectator)
 		return;
 
+	if (ent->client->hero != 1)
+		return;
+
 	if (level.time < ent->client->f_cooldown)
 	{
 		gi.cprintf(ent, PRINT_HIGH, "Shield on cooldown!\n");
@@ -954,6 +990,8 @@ void Cmd_AbilityE_f(edict_t *ent)
 
 	if (ent->client->resp.spectator)
 		return;
+	if (ent->client->hero != 1)
+		return;
 
 	if (level.time < ent->client->e_cooldown)
 	{
@@ -965,6 +1003,28 @@ void Cmd_AbilityE_f(edict_t *ent)
 	ent->client->e_cooldown = level.time + 12;
 
 	gi.cprintf(ent, PRINT_HIGH, "Rapid Fire activated!\n");
+}
+void Cmd_AbilityR_f(edict_t *ent)
+{
+	if (ent->health <= 0)
+		return;
+
+	if (ent->client->resp.spectator)
+		return;
+
+	if (ent->client->hero != 1)
+		return;
+
+	if (level.time < ent->client->r_cooldown)
+	{
+		gi.cprintf(ent, PRINT_HIGH, "Rage on cooldown!\n");
+		return;
+	}
+
+	ent->client->rage_time = level.time + 10;
+	ent->client->r_cooldown = level.time + 45;
+
+	gi.cprintf(ent, PRINT_HIGH, "Rage activated!\n");
 }
 void ClientCommand (edict_t *ent)
 {
@@ -1003,6 +1063,11 @@ void ClientCommand (edict_t *ent)
 
 	if (level.intermissiontime)
 		return;
+	if (Q_stricmp(cmd, "hero") == 0)
+	{
+		Cmd_SelectHero_f(ent);
+		return;
+	}
 
 	if (Q_stricmp(cmd, "abilityq") == 0)
 	{
@@ -1019,7 +1084,11 @@ void ClientCommand (edict_t *ent)
 		Cmd_AbilityE_f(ent);
 		return;
 	}
-
+	if (Q_stricmp(cmd, "abilityr") == 0)
+	{
+		Cmd_AbilityR_f(ent);
+		return;
+	}
 	if (Q_stricmp (cmd, "use") == 0)
 		Cmd_Use_f (ent);
 	else if (Q_stricmp (cmd, "drop") == 0)

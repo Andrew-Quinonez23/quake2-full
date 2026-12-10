@@ -297,6 +297,18 @@ void Think_Weapon (edict_t *ent)
 		else
 			is_silenced = 0;
 		ent->client->pers.weapon->weaponthink (ent);
+		// Rapid Fire ability
+		if (ent->client->rapidfire_time > level.time)
+		{
+			if (level.framenum % 2 == 0)
+			{
+				if (ent->client->pers.weapon &&
+					ent->client->pers.weapon->weaponthink)
+				{
+					ent->client->pers.weapon->weaponthink(ent);
+				}
+			}
+		}
 	}
 }
 

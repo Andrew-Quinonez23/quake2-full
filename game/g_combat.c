@@ -418,6 +418,14 @@ void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 			damage = damage / 2;
 		}
 	}
+	// Rage damage boost
+	if (attacker->client && attacker != targ)
+	{
+		if (attacker->client->rage_time > level.time)
+		{
+			damage = damage * 1.5;
+		}
+	}
 	if (dflags & DAMAGE_BULLET)
 		te_sparks = TE_BULLET_SPARKS;
 	else
